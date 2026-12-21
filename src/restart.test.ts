@@ -135,6 +135,22 @@ test('a finished run comes back after a restart until it is cleared', async () =
   await third.deactivate()
 })
 
+test('a created run saved before runs had the agent still comes back', async () => {
+  const world = makeWorld()
+  const run = {
+    status: 'created',
+    repo: 'octocat/wine-log',
+    startedAt: 1000,
+    url: 'https://github.com/octocat/wine-log',
+    folder: world.folder,
+    opened: 'chat',
+    notes: []
+  }
+  const worker = await world.mount({ run: { version: 1, state: 'finished', run } })
+  assert.deepEqual(await worker.request('run.get'), run)
+  await worker.deactivate()
+})
+
 test('a worker that was replaced does not touch what its successor saved', async () => {
   const world = makeWorld({ fail: 'stop:cloned' }, { createLimit: 3000 })
   const old = await world.mount()

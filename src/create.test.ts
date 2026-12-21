@@ -15,7 +15,7 @@ test('creates the repo, clones it, adds it to Orca and opens the chat', async ()
     repo: 'octocat/wine-log',
     url: 'https://github.com/octocat/wine-log',
     folder,
-    opened: 'chat',
+    agent: 'Claude',
     notes: []
   })
   assert.equal(readFileSync(join(folder, 'README.md'), 'utf8').trim(), 'Start here')
@@ -61,7 +61,9 @@ test('a public repo for an organization, in the folder and with the agent from s
     { settings: { folder: '~/my code', agent: 'codex' } }
   )
   const run = await world.create(request({ owner: 'octo-org', visibility: 'public' }))
-  assert.equal(run.status === 'created' && run.folder, join(world.home, 'my code', 'wine-log'))
+  assert.ok(run.status === 'created', JSON.stringify(run))
+  assert.equal(run.folder, join(world.home, 'my code', 'wine-log'))
+  assert.equal(run.agent, 'Codex')
   const [create] = world.callsTo('gh', 'repo', 'create')
   assert.equal(create?.[3], 'octo-org/wine-log')
   assert.ok(create?.includes('--public') && !create.includes('--private'))
@@ -76,6 +78,12 @@ test('with no default marked, opens the agent Orca would pick', async () => {
   assert.equal(flag(world.callsTo('orca', 'agent', 'launch')[0], '--agent'), 'codex')
 })
 
+test('an agent the setting does not list yet is named by its id', async () => {
+  const world = makeWorld({ agents: [{ id: 'new-agent', name: 'New', default: true }] })
+  const run = await world.create()
+  assert.equal(run.status === 'created' && run.agent, 'new-agent')
+})
+
 describe('opens a terminal when Orca has no chat, and says so', () => {
   const cases: [fail: string, launches: number][] = [
     ['no-chat', 2],
@@ -85,7 +93,7 @@ describe('opens a terminal when Orca has no chat, and says so', () => {
     test(fail, async () => {
       const world = makeWorld({ fail })
       const run = await world.create()
-      assert.ok(run.status === 'created' && run.opened === 'terminal')
+      assert.ok(run.status === 'created', JSON.stringify(run))
       assert.deepEqual(run.notes, ['The agent opened in a terminal, not as a chat.'])
       assert.equal(world.callsTo('orca', 'agent', 'launch').length, launches)
     })

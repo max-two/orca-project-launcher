@@ -21,7 +21,7 @@ import { start } from '../worker'
 
 export const manifest: {
   id: string
-  contributes: { settings: { key: string; default: string; enum?: string[] }[] }
+  contributes: { settings: { key: string; default: string }[] }
 } = JSON.parse(readFileSync(new URL('../../orca-plugin.json', import.meta.url), 'utf8'))
 
 export type StandInRepo = {

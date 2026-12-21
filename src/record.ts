@@ -104,8 +104,14 @@ function isFinishedRun(value: unknown): value is FinishedRun {
     return false
   }
   switch (at(value, 'status')) {
-    case 'created':
-      return hasTexts(value, 'url', 'folder', 'opened') && Array.isArray(at(value, 'notes'))
+    case 'created': {
+      const agent = at(value, 'agent')
+      return (
+        hasTexts(value, 'url', 'folder') &&
+        (agent === undefined || typeof agent === 'string') &&
+        Array.isArray(at(value, 'notes'))
+      )
+    }
     case 'failed': {
       const command = at(value, 'problem', 'command')
       return (

@@ -45,7 +45,7 @@ In Orca's settings for the plugin:
 | The agent's first message | The one below |
 | Templates to add, templates to hide | None |
 
-The agent opens as a chat. If Orca can't open it as one, it opens in a terminal and the panel says so.
+The agent opens as a chat. If Orca can't open it as one, it opens in a terminal and the panel says so. Once the project is created, the panel names the agent that opened.
 
 The first message, where `{template}` is the template's full name:
 

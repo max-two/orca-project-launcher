@@ -1,6 +1,7 @@
 // Creates a project: every check first, then the repo, its clone, Orca and the agent. Nothing is
 // ever deleted; a step that fails says what exists and gives the commands that finish the job.
 import { access, constants, lstat, mkdir } from 'node:fs/promises'
+import { agentName } from './agents'
 import { Failure, findRepo, findTemplate, listOwners } from './github'
 import {
   cloneTrouble,
@@ -211,8 +212,8 @@ async function finish(work: Work, created: Output, save: SaveStep): Promise<Fini
     switch (opening.status) {
       case 'opened': {
         const { repo, startedAt } = job
-        const { surface: opened, notes } = opening
-        return { status: 'created', repo, startedAt, url, folder, opened, notes }
+        const { notes } = opening
+        return { status: 'created', repo, startedAt, url, folder, agent: agentName(job.agent), notes }
       }
       case 'refused':
         return unfinished(work, 'open-agent', `The agent didn't open. ${opening.message}`, added, [

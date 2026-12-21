@@ -245,14 +245,21 @@ test('a run that ends before its start is answered is not shown as going on', as
 })
 
 describe('how a run ended', () => {
-  test('created: links to the repo and shows the folder, and that it is a terminal', async () => {
+  test('created: links to the repo and shows the folder and the agent, and says it is a terminal', async () => {
     const notes = ['The agent opened in a terminal, not as a chat.']
-    const view = await open(makeWorker(created({ opened: 'terminal', notes })))
+    const view = await open(makeWorker(created({ notes })))
     const link = view.find({ type: 'Link', text: 'octocat/wine-log' })
     assert.equal(link?.props.href, 'https://github.com/octocat/wine-log')
     assert.ok(view.find({ type: 'Code', text: '/home/octocat/orca/projects/wine-log' }))
-    assert.ok(view.find({ type: 'Text', text: 'Terminal' }))
+    assert.ok(view.find({ type: 'Text', text: 'Claude' }))
     assert.ok(view.find({ text: /opened in a terminal, not as a chat/ }))
+    assertClean(view)
+  })
+  test('created, from a run saved without the agent: leaves that row out', async () => {
+    const { agent: _, ...older } = created()
+    const view = await open(makeWorker(older))
+    assert.ok(view.find({ type: 'Link', text: 'octocat/wine-log' }))
+    assert.equal(view.find({ text: 'Agent' }), null)
     assertClean(view)
   })
   test('unfinished: what happened, what exists and the commands, until dismissed', async () => {

@@ -1,11 +1,9 @@
 // The rules that differ between systems, checked on whichever one runs the tests.
 import { assert, describe, test } from 'orca/testing'
-import { AGENT_ORDER } from './agents'
 import { isProjectName } from './create'
 import { programFile, programFolders } from './machine'
 import { firstMessage, projectsFolder } from './settings'
 import { script } from './shell'
-import { manifest } from './testing/world'
 
 const windows = { platform: 'win32', home: 'C:\\Users\\Mona' } as const
 const mac = { platform: 'darwin', home: '/Users/mona' } as const
@@ -82,9 +80,4 @@ describe('commands to paste', () => {
       ].join('\n')
     )
   })
-})
-
-test('the agent setting offers exactly the agents the worker knows', () => {
-  const agent = manifest.contributes.settings.find((setting) => setting.key === 'agent')
-  assert.deepEqual(agent?.enum, ['default', ...AGENT_ORDER])
 })

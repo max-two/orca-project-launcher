@@ -4,6 +4,26 @@
   "name": "Project Launcher",
   "version": "0.1.0",
   "description": "Starts a project from a GitHub template: creates the repo, clones it, adds it to Orca and opens an agent in it.",
+  "repository": "https://github.com/max-two/orca-project-launcher",
+  "license": "MIT",
+  "cover": {
+    "path": "media/cover.png",
+    "alt": "Project Launcher: start a project in Orca from a GitHub template. Beside the name, the plugin's panel with a template, a name and an idea filled in."
+  },
+  "screenshots": [
+    {
+      "path": "media/created-light.webp",
+      "alt": "Orca with the new project recipe-box open: an agent chat that starts with the first message and the idea, and the panel showing the new repo, folder and agent.",
+      "caption": "The new project, with its agent open",
+      "theme": "light"
+    },
+    {
+      "path": "media/created-dark.webp",
+      "alt": "Orca with the new project recipe-box open: an agent chat that starts with the first message and the idea, and the panel showing the new repo, folder and agent.",
+      "caption": "The new project, with its agent open",
+      "theme": "dark"
+    }
+  ],
   "engines": {
     "orca": ">=1.4.316"
   },

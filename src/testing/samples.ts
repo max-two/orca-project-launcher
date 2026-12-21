@@ -22,7 +22,7 @@ export const created = (more: Partial<Of<'created'>> = {}): Of<'created'> => ({
   status: 'created',
   url: 'https://github.com/octocat/wine-log',
   folder: '/home/octocat/orca/projects/wine-log',
-  opened: 'chat',
+  agent: 'Claude',
   notes: [],
   ...more
 })

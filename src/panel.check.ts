@@ -86,7 +86,6 @@ export default defineCheck({
   created: showing(created()),
   'created-terminal': showing(
     created({
-      opened: 'terminal',
       notes: ['The agent opened in a terminal, not as a chat.']
     })
   ),

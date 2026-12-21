@@ -429,7 +429,7 @@ function CreatedRun({ run }: { run: Created }) {
         <Fact label="Folder">
           <Code>{run.folder}</Code>
         </Fact>
-        <Fact label="Agent">{run.opened === 'chat' ? 'Chat' : 'Terminal'}</Fact>
+        {run.agent !== undefined && <Fact label="Agent">{run.agent}</Fact>}
         {run.notes.map((note) => (
           <Text>{note}</Text>
         ))}

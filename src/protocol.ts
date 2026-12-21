@@ -99,7 +99,8 @@ export type FinishedRun = Started &
         status: 'created'
         url: string
         folder: string
-        opened: 'chat' | 'terminal'
+        /** The agent's name. Missing from runs saved before the plugin kept it. */
+        agent?: string
         /** What the person should know, such as that it opened in a terminal. Usually empty. */
         notes: string[]
       }
