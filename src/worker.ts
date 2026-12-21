@@ -9,8 +9,9 @@ import { type Machine, thisMachine } from './machine'
 import { findPrograms } from './programs'
 import type { FinishedRun, Run, RunRequest } from './protocol'
 import { runRecord } from './record'
-import { readSettings, type Settings } from './settings'
-import { loadSetup } from './setup'
+import { readSettings, saveTemplate, type Settings } from './settings'
+import { addTemplate, loadSetup } from './setup'
+import { showPanel } from './show-panel'
 
 /** Orca stops a worker that is silent for five minutes, which would cut off a slow clone. */
 const SIGN_OF_LIFE = 60_000
@@ -68,17 +69,19 @@ export function start(orca: OrcaWorkerApi, thisMachine: Machine): () => Promise<
     change(end)
   }
 
-  /** Reads the saved run. One that was interrupted is looked into, never continued. */
+  /** Reads the saved run. One that was interrupted is looked into, never continued. Always posts the
+   *  run: a panel may still show one that an earlier worker lost before it was saved. */
   const restore = async (): Promise<void> => {
     const saved = await record.load().catch(() => ({ state: 'unreadable' as const, repo: '' }))
     switch (saved.state) {
       case 'none':
+        change({ status: 'idle' })
         return
       case 'finished':
-        run = saved.run
+        change(saved.run)
         return
       case 'unreadable':
-        run = unreadable(saved.repo)
+        change(unreadable(saved.repo))
         return
       case 'going': {
         const { job, step } = saved
@@ -92,15 +95,21 @@ export function start(orca: OrcaWorkerApi, thisMachine: Machine): () => Promise<
   }
   const restored = restore()
 
-  /** Starting and clearing wait for each other, so that neither acts on a run the other is changing. */
+  /** Changes wait for each other, so that none acts on a run or setting another is changing. */
   let turn: Promise<unknown> = restored
-  const inTurn = (act: () => Promise<Run>): Promise<Run> => {
+  const inTurn = <T>(act: () => Promise<T>): Promise<T> => {
     const answer = turn.then(act)
     turn = answer.catch(() => {})
     return answer
   }
 
+  orca.commands.register('open', () => showPanel(machine))
   orca.panels.handle('setup.load', async () => loadSetup(machine, await readSettings(orca)))
+  orca.panels.handle('template.add', (input) =>
+    addTemplate(machine, textAt(input, 'name').trim(), (fullName) =>
+      inTurn(() => saveTemplate(orca, fullName))
+    )
+  )
   orca.panels.handle('run.get', async () => {
     await restored
     return run

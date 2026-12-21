@@ -4,6 +4,7 @@ import { constants } from 'node:fs'
 import { access, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { posix, win32 } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { errorText } from './json'
 
 export type Program = 'gh' | 'git' | 'orca'
@@ -16,6 +17,8 @@ export type Machine = {
   programFolders: readonly string[]
   /** Milliseconds gh and git get to create and clone a repo. */
   createLimit: number
+  /** Where this copy of the plugin is. */
+  pluginFolder: string
   /** Ends every program that is running, and refuses new ones. */
   signal?: AbortSignal
 }
@@ -35,7 +38,8 @@ export function thisMachine(): Machine {
     home,
     env,
     programFolders: programFolders(platform, env, home, resources),
-    createLimit: 15 * 60_000
+    createLimit: 15 * 60_000,
+    pluginFolder: fileURLToPath(new URL('..', import.meta.url))
   }
 }
 

@@ -18,6 +18,21 @@
     }
   ],
   "contributes": {
+    "commands": [
+      {
+        "id": "open",
+        "title": "Project Launcher"
+      }
+    ],
+    "panels": [
+      {
+        "id": "project-launcher",
+        "title": "Project Launcher",
+        "icon": "rocket",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
     "settings": [
       {
         "key": "owner",

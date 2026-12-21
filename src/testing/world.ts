@@ -20,6 +20,7 @@ import type { FinishedRun, RunRequest, Setup } from '../protocol'
 import { start } from '../worker'
 
 export const manifest: {
+  id: string
   contributes: { settings: { key: string; default: string; enum?: string[] }[] }
 } = JSON.parse(readFileSync(new URL('../../orca-plugin.json', import.meta.url), 'utf8'))
 
@@ -50,6 +51,10 @@ export type Scenario = {
   /** What the person's git calls the place it cloned from. */
   remote: string
   git: string
+  /** What `orca plugin list` shows. */
+  plugins: { pluginKey: string; status: string; panels: { id: string }[] }[]
+  /** What `orca worktree list` shows. */
+  worktrees: { id: string; hostId: string; isArchived: boolean; lastActivityAt: number }[]
 }
 
 export const repo = (full_name: string, more: Partial<StandInRepo> = {}): StandInRepo => ({
@@ -109,6 +114,8 @@ export function makeWorld(
     brokenGit?: boolean
     /** Milliseconds; see `Machine`. */
     createLimit?: number
+    /** The folder this copy of the plugin runs from. */
+    pluginFolder?: string
   } = {}
 ) {
   // The space and the quote check that every path is passed and printed whole.
@@ -143,6 +150,8 @@ export function makeWorld(
     branch: 'trunk',
     remote: 'origin',
     git: realGit,
+    plugins: [],
+    worktrees: [],
     ...scenario
   }
   const setScenario = (next: Scenario) =>
@@ -173,7 +182,8 @@ export function makeWorld(
       process.platform === 'win32' && programs.includes('git') && !options.brokenGit
         ? [bin, dirname(realGit)]
         : [bin],
-    createLimit: options.createLimit ?? 60_000
+    createLimit: options.createLimit ?? 60_000,
+    pluginFolder: options.pluginFolder ?? home
   }
 
   const mountOn = (host: MockHost) => {

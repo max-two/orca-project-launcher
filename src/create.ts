@@ -13,7 +13,7 @@ import {
   type Work,
   workOn
 } from './job'
-import { errorText } from './json'
+import { errorText, excerpt } from './json'
 import { type Machine, type Output, pathFor, run } from './machine'
 import { addProject, chooseAgent, openAgent } from './orca-cli'
 import { type Programs, requirePrograms } from './programs'
@@ -55,7 +55,7 @@ export async function createProject(
     // Only what comes before the repo ends here; `finish` never throws.
     const problem =
       error instanceof Failure
-        ? { kind: error.kind, message: error.message }
+        ? error.problem
         : {
             kind: 'unexpected' as const,
             message: `Something went wrong, and nothing was created: ${errorText(error)}`
@@ -175,7 +175,7 @@ async function createRepo(work: Work, { template, visibility }: Plan): Promise<O
   if (!found) {
     throw new Failure(
       'create-failed',
-      `GitHub didn't confirm that ${job.repo} was created. Look at ${url} before you try again. ${output.stderr}`.trim()
+      `GitHub didn't confirm that ${job.repo} was created. Look at ${url} before you try again. ${excerpt(output.stderr)}`.trim()
     )
   }
   return output
@@ -252,5 +252,5 @@ function cloneFailure({ stderr, exitCode }: Output) {
   const copying = /Remote branch .* not found/i.test(stderr)
     ? ' GitHub may still be copying the template.'
     : ''
-  return { message: `${failed}${copying} ${stderr}`, ended: exitCode === null }
+  return { message: `${failed}${copying} ${excerpt(stderr)}`, ended: exitCode === null }
 }

@@ -78,8 +78,8 @@ test('with no default marked, opens the agent Orca would pick', async () => {
 
 describe('opens a terminal when Orca has no chat, and says so', () => {
   const cases: [fail: string, reason: RegExp, launches: number][] = [
-    ['no-chat', /in a terminal, not as a chat.*This agent has no chat/, 2],
-    ['late-terminal', /in a terminal, not as a chat.*Chat support is unknown/, 1]
+    ['no-chat', /in a terminal, not as a chat.*Aider can't open as a chat here/, 2],
+    ['late-terminal', /in a terminal, not as a chat.*has not established structured session support/, 1]
   ]
   for (const [fail, reason, launches] of cases) {
     test(fail, async () => {

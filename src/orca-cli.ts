@@ -2,7 +2,7 @@
 // for starting an agent opens only terminals.
 import { AGENT_ORDER } from './agents'
 import { Failure } from './github'
-import { at, parseJson, textAt } from './json'
+import { at, excerpt, parseJson, textAt } from './json'
 import { type Machine, type Output, run } from './machine'
 import type { Settings } from './settings'
 import type { Command } from './shell'
@@ -144,14 +144,14 @@ async function launch(
 }
 
 function terminalNote(reason: string): string {
-  return `The agent opened in a terminal, not as a chat. ${reason}`.trim()
+  return `The agent opened in a terminal, not as a chat. ${excerpt(reason)}`.trim()
 }
 
-function errorOf(output: Output): { code: string; message: string } {
+export function errorOf(output: Output): { code: string; message: string } {
   const answer = parseJson(output.stdout)
   const message = textAt(answer, 'error', 'message') || output.stderr || output.stdout
   return {
     code: textAt(answer, 'error', 'code'),
-    message: message || 'The orca command gave no answer.'
+    message: excerpt(message) || 'The orca command gave no answer.'
   }
 }

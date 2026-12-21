@@ -106,8 +106,13 @@ function isFinishedRun(value: unknown): value is FinishedRun {
   switch (at(value, 'status')) {
     case 'created':
       return hasTexts(value, 'url', 'folder', 'opened') && Array.isArray(at(value, 'notes'))
-    case 'failed':
-      return hasTexts(at(value, 'problem'), 'kind', 'message')
+    case 'failed': {
+      const command = at(value, 'problem', 'command')
+      return (
+        hasTexts(at(value, 'problem'), 'kind', 'message') &&
+        (command === undefined || typeof command === 'string')
+      )
+    }
     case 'unfinished':
       return hasTexts(value, 'step', 'message', 'exists', 'commands')
     default:

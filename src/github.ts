@@ -1,15 +1,17 @@
 // What the worker reads from GitHub, through the person's own `gh`.
-import { at, errorText, parseJson, textAt } from './json'
+import { at, errorText, excerpt, parseJson, textAt } from './json'
 import { type Machine, type Output, run } from './machine'
 import type { Notice, RunProblem, Template } from './protocol'
 
 /** A check that failed. Nothing has been created when one is thrown. */
 export class Failure extends Error {
   readonly kind: RunProblem['kind']
+  readonly problem: RunProblem
 
-  constructor(kind: RunProblem['kind'], message: string) {
+  constructor(kind: RunProblem['kind'], message: string, command?: string) {
     super(message)
     this.kind = kind
+    this.problem = { kind, message, ...(command !== undefined && { command }) }
   }
 }
 
@@ -44,9 +46,10 @@ function readFailure(output: Output): Failure {
   return output.exitCode === 4 || output.stderr.includes('HTTP 401')
     ? new Failure(
         'gh-signed-out',
-        "GitHub's command-line tool isn't signed in. Run this in a terminal, then try again: gh auth login"
+        "GitHub's command-line tool isn't signed in. Run this in a terminal, then try again:",
+        'gh auth login'
       )
-    : new Failure('github-failed', `GitHub couldn't be read: ${output.stderr}`)
+    : new Failure('github-failed', `GitHub couldn't be read: ${excerpt(output.stderr)}`)
 }
 
 async function lines(github: GitHub, path: string, filter: string): Promise<string[]> {
@@ -74,7 +77,7 @@ function parseRepo(line: string): Repo {
   const fullName = textAt(repo, 'full_name')
   const defaultBranch = textAt(repo, 'default_branch')
   if (!fullName || !defaultBranch) {
-    throw new Failure('github-failed', `GitHub gave an unexpected answer: ${line}`)
+    throw new Failure('github-failed', `GitHub gave an unexpected answer: ${excerpt(line)}`)
   }
   return {
     fullName,

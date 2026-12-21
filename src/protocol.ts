@@ -13,18 +13,22 @@ export type Template = {
 export type Notice =
   | { kind: 'added-template-skipped'; entry: string; message: string }
   | { kind: 'default-owner-unavailable'; owner: string; message: string }
+  | { kind: 'too-many-templates' | 'too-many-owners'; message: string }
 
-/** Why the panel can't offer anything yet. `message` says what to do. */
+/** Why the panel can't offer anything yet. `message` says what to do; `command` is what it says to
+ *  run. */
 export type SetupProblem =
   | {
       kind: 'gh-missing' | 'gh-signed-out' | 'git-missing' | 'orca-missing' | 'github-failed'
       message: string
+      command?: string
     }
   | { kind: 'no-templates'; message: string; notices: Notice[] }
 
 export type Setup =
   | {
       status: 'ready'
+      /** At most as many as a list in Orca takes; so are `owners`. */
       templates: Template[]
       /** The person's account first, then their organizations. */
       owners: string[]
@@ -33,6 +37,14 @@ export type Setup =
       notices: Notice[]
     }
   | { status: 'problem'; problem: SetupProblem }
+
+/** How adding a template to the settings went. */
+export type AddedTemplate =
+  | { status: 'added' }
+  /** This repo can't be added; `message` says why. Nothing was saved. */
+  | { status: 'refused'; message: string }
+  /** It couldn't be checked or saved. */
+  | { status: 'failed'; message: string; command?: string }
 
 export type RunRequest = {
   template: string
@@ -43,7 +55,8 @@ export type RunRequest = {
   idea: string
 }
 
-/** Why a run stopped at a check or while creating the repo. `message` says what to do. */
+/** Why a run stopped at a check or while creating the repo. `message` says what to do;
+ *  `command` is what it says to run. */
 export type RunProblem = {
   kind:
     | 'invalid-name'
@@ -70,6 +83,7 @@ export type RunProblem = {
     | 'create-failed'
     | 'unexpected'
   message: string
+  command?: string
 }
 
 /** The step a run stopped at after the repo was created. */
@@ -113,6 +127,8 @@ declare module 'orca' {
   interface PluginRequests {
     /** Reads settings and GitHub again on every call. */
     'setup.load': { output: Setup }
+    /** Checks the repo, then adds it to the `addTemplates` setting. */
+    'template.add': { input: { name: string }; output: AddedTemplate }
     'run.get': { output: Run }
     /** Answers at once; `run.changed` reports how it ended. A run that is running or being checked
      *  is returned as is; a finished one is replaced. */

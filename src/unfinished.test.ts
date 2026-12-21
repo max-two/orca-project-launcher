@@ -45,6 +45,7 @@ describe('a later failure says what exists, and its commands finish the job', ()
     },
     add: {
       step: 'add-project',
+      message: /^Orca didn't add the project\. Not a valid git repository: .*wine-log\.$/,
       exists: /with the template's files$/,
       finishing: clone.slice(1)
     },

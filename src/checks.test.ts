@@ -49,6 +49,17 @@ describe('a failed check creates nothing', () => {
     symlinkSync(join(world.home, 'gone'), join(world.projects, 'wine-log'), 'junction')
     await failsWith('folder-exists', world)
   })
+  for (const [fail, reason] of [
+    ['long-output', /HTTP 502\.$/],
+    ['orca-long-output', /the reason\.$/]
+  ] as const) {
+    test(`${fail}: the message is short enough for Orca to draw`, async () => {
+      const run = await makeWorld({ fail }).create()
+      assert.ok(run.status === 'failed')
+      assert.match(run.problem.message, reason)
+      assert.ok(run.problem.message.length < 16_384)
+    })
+  }
   test('gh is missing', () => failsWith('gh-missing', makeWorld({}, { programs: ['orca'] })))
   test('git is there but does not run', () =>
     failsWith('git-missing', makeWorld({}, { brokenGit: true })))

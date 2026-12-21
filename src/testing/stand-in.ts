@@ -48,6 +48,9 @@ function gh(): never {
   if (fails('signed-out')) {
     end(4, '', 'To get started with GitHub CLI, please run:  gh auth login')
   }
+  if (fails('long-output')) {
+    end(1, '', `${'x'.repeat(20_000)} HTTP 502`)
+  }
   if (args[0] === 'api') {
     api(args.find((arg, index) => index > 0 && !arg.startsWith('--')) ?? '')
   }
@@ -130,13 +133,56 @@ function api(path: string): never {
   end(1, '{"message":"Not Found","status":"404"}', 'gh: Not Found (HTTP 404)')
 }
 
+/** Answers as Orca 1.4.316 does, but for the parts nothing here reads. */
 function orca(): never {
   const refuse = (error: object): never => end(1, JSON.stringify({ ok: false, error }))
   const answer = (result: object): never => end(0, JSON.stringify({ ok: true, result }))
   if (args[1] === 'installed') {
-    return fails('orca-down')
-      ? refuse({ code: 'runtime_unavailable', message: 'Orca is not running' })
+    return fails('orca-long-output')
+      ? refuse({ code: 'runtime_error', message: `${'x'.repeat(20_000)} the reason` })
+      : fails('orca-down')
+      ? refuse({ code: 'runtime_unavailable', message: 'Could not read Orca runtime metadata at orca-runtime.json.' })
       : answer({ agents: scenario.agents })
+  }
+  if (args[0] === 'plugin' && args[1] === 'list') {
+    return answer({ plugins: scenario.plugins })
+  }
+  // A full-page view hides every workspace until one is activated.
+  const activatedFile = join(root, 'activated')
+  if (args[0] === 'plugin') {
+    const invalid = (message: string) =>
+      refuse({
+        code: 'invalid_argument',
+        message,
+        data: {
+          nextSteps: [
+            'Fix the command flags or RPC params exactly as described by the error message.',
+            'Do not retry the same command unchanged.'
+          ]
+        }
+      })
+    const pluginKey = args[2] ?? ''
+    const plugin = scenario.plugins.find((each) => each.pluginKey === pluginKey)
+    if (plugin?.status === 'disabled') {
+      invalid(`${pluginKey} is disabled, so Orca shows none of its panels or editors.`)
+    }
+    const [panel] = plugin?.panels ?? []
+    if (!panel) {
+      return invalid(`${pluginKey} contributes no panels.`)
+    }
+    if (fails('no-workspace') || (fails('full-page') && !existsSync(activatedFile))) {
+      invalid(
+        'Orca shows plugin panels and editors beside an open workspace, and none is showing or could be selected.'
+      )
+    }
+    return answer({ pluginKey, kind: 'panel', panelId: panel.id, title: 'Project Launcher' })
+  }
+  if (args[0] === 'worktree' && args[1] === 'list') {
+    return answer({ worktrees: scenario.worktrees })
+  }
+  if (args[0] === 'worktree') {
+    writeFileSync(activatedFile, '')
+    return answer({ activated: true, hostWindow: 'requested' })
   }
   const projectsFile = join(root, 'projects')
   if (args[1] === 'list') {
@@ -147,36 +193,58 @@ function orca(): never {
     if (fails('stop:add')) {
       hang()
     }
-    if (!fails('add')) {
-      writeFileSync(projectsFile, args[args.indexOf('--path') + 1] ?? '')
+    const path = args[args.indexOf('--path') + 1] ?? ''
+    if (fails('add')) {
+      refuse({ code: 'runtime_error', message: `Not a valid git repository: ${path}` })
     }
-    return fails('add') ? refuse({ code: 'runtime_error', message: 'add refused' }) : answer({})
+    writeFileSync(projectsFile, path)
+    return answer({ repo: { path } })
   }
   if (fails('stop:agent')) {
     hang()
   }
   const chat = args.includes('chat')
-  if (fails('no-chat') && chat) {
-    refuse({ code: 'agent_launch_surface_unavailable', message: 'This agent has no chat.' })
+  // An agent that can't take its first message is one without a chat.
+  const noChat = fails('no-chat') || fails('not-delivered')
+  if (noChat && chat) {
+    const message =
+      "Aider can't open as a chat here because this agent has no structured session. Start it in a terminal instead."
+    refuse({ code: 'agent_launch_surface_unavailable', message })
   }
   if (fails('launch')) {
-    refuse({ code: 'agent_unconfigured', message: 'launch refused' })
+    refuse({ code: 'agent_unconfigured', message: 'Agent claude is disabled. Choose an enabled agent.' })
   }
-  if (fails('launch-lost')) {
-    const data = { operationId: 'op-1' }
-    refuse({ code: 'agent_session_operation_unknown', message: 'no reply', data })
-  }
-  if (fails('launch-unknown')) {
-    refuse({ code: 'agent_session_operation_unknown', message: 'no reply' })
+  // An older Orca on the other end gives no operation id.
+  if (fails('launch-lost') || fails('launch-unknown')) {
+    refuse({
+      code: 'agent_session_operation_unknown',
+      message:
+        'Orca could not confirm the launch outcome; the agent may already be running and the prompt may already be submitted.',
+      data: {
+        launchOutcome: 'unknown',
+        retrySafe: fails('launch-lost'),
+        ...(fails('launch-lost') && { operationId: 'op-1' })
+      }
+    })
   }
   if (fails('launch-cut-off')) {
     end(1, '', 'killed')
   }
-  const terminal = args.includes('terminal') || fails('no-chat') || fails('late-terminal')
+  if (args.includes('terminal') || noChat || fails('late-terminal')) {
+    return answer({
+      outcome: { kind: 'terminal' },
+      receipt: {
+        detail: fails('late-terminal')
+          ? 'You asked for a structured chat session, but the execution host has not established structured session support; started a terminal agent instead.'
+          : 'Started a terminal agent, as requested.'
+      },
+      prompt: { outcome: fails('not-delivered') ? 'not-delivered' : 'handed-to-terminal' }
+    })
+  }
   return answer({
-    outcome: { kind: terminal ? 'terminal' : 'structured' },
-    receipt: { detail: 'Chat support is unknown.' },
-    prompt: { outcome: fails('not-delivered') ? 'not-delivered' : 'journaled' }
+    outcome: { kind: 'structured' },
+    receipt: { detail: 'Started a structured chat session, as requested.' },
+    prompt: { outcome: 'journaled' }
   })
 }
 

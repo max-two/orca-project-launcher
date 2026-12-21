@@ -21,6 +21,7 @@ It is generic: nothing in it names a particular person, account or template.
 
 - By default the list is every repo the signed-in GitHub user can reach that is marked "Template repository" on GitHub (`is_template` in the API), private ones included.
 - A setting adds other repos, such as someone else's public starter, and another hides ones the person doesn't want.
+- When there are no templates, the panel can add one to that setting. It checks the repo first.
 
 ## Choices the person makes
 
@@ -30,6 +31,8 @@ In the panel: the template, the name, the idea (optional), and these two, which 
 |---|---|
 | Owner of the new repo: their account or one of their organizations | A setting; their account until they change it |
 | Private or public | A setting; private until they change it |
+
+The panel keeps what the person typed and picked, on their computer only, until the project is created.
 
 In Orca's settings for the plugin:
 

@@ -14,11 +14,24 @@ test('a run is posted, kept for a panel that opens later, and cleared on request
   assert.equal(run.startedAt, running.startedAt)
   assert.deepEqual(
     worker.posts.map((post) => post.payload),
-    [running, run]
+    [{ status: 'idle' }, running, run]
   )
   assert.deepEqual(await worker.request('run.clear'), { status: 'idle' })
   assert.deepEqual(worker.refusals, [])
   await worker.deactivate()
+})
+
+test('a new worker says which run it has, since a panel may show one that was lost', async () => {
+  const world = makeWorld({ fail: 'signed-out' })
+  const first = await world.mount()
+  await first.request('run.get')
+  assert.deepEqual(first.posts, [{ event: 'run.changed', payload: { status: 'idle' } }])
+  await first.request('run.start', request())
+  const run = await world.finished(first)
+  const second = await world.mountOn(first.host)
+  await second.request('run.get')
+  assert.deepEqual(second.posts, [{ event: 'run.changed', payload: run }])
+  await Promise.all([first.deactivate(), second.deactivate()])
 })
 
 test('starting twice creates one project', async () => {

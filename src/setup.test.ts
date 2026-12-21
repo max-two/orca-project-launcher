@@ -70,6 +70,22 @@ test('an unknown default owner falls back to the account and says so', async () 
   assert.equal(notices(setup)[0]?.kind, 'default-owner-unavailable')
 })
 
+test('more templates and owners than Orca can list are cut, never the default owner', async () => {
+  const many = (name: string) => Array.from({ length: 501 }, (_, index) => `${name}${index}`)
+  const setup = await makeWorld(
+    { reachable: many('octocat/app').map((name) => repo(name)), organizations: many('org') },
+    { settings: { owner: 'org500' } }
+  ).load()
+  assert.ok(setup.status === 'ready')
+  assert.equal(setup.templates.length, 500)
+  assert.equal(setup.owners.length, 500)
+  assert.ok(setup.owners.includes('org500'))
+  assert.deepEqual(
+    setup.notices.map((notice) => notice.kind),
+    ['too-many-templates', 'too-many-owners']
+  )
+})
+
 describe('says why there is nothing to offer', () => {
   const cases: [string, Partial<Scenario>, ('gh' | 'git' | 'orca')[] | undefined][] = [
     ['gh-missing', {}, ['orca']],
@@ -84,4 +100,10 @@ describe('says why there is nothing to offer', () => {
       assert.equal(setup.status === 'problem' && setup.problem.kind, kind)
     })
   }
+  test('a command to run is given apart from the sentence', async () => {
+    const setup = await makeWorld({ fail: 'signed-out' }).load()
+    assert.ok(setup.status === 'problem' && setup.problem.kind === 'gh-signed-out')
+    assert.equal(setup.problem.command, 'gh auth login')
+    assert.match(setup.problem.message, /then try again:$/)
+  })
 })

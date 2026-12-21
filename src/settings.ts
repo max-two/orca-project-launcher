@@ -31,6 +31,25 @@ export async function readSettings(orca: OrcaWorkerApi): Promise<Settings> {
   }
 }
 
+/** Adds a template below the ones already there, which stay as they were typed. A hidden one would
+ *  stay out of the list, so it isn't added. Calls must wait for each other. */
+export async function saveTemplate(
+  orca: OrcaWorkerApi,
+  fullName: string
+): Promise<'saved' | 'hidden'> {
+  const { addTemplates, hideTemplates } = await readSettings(orca)
+  const isIn = (list: string[]) =>
+    list.some((entry) => entry.toLowerCase() === fullName.toLowerCase())
+  if (isIn(hideTemplates)) {
+    return 'hidden'
+  }
+  if (!isIn(addTemplates)) {
+    const before = textAt(await orca.settings.get(), 'addTemplates').trimEnd()
+    await orca.settings.set('addTemplates', before === '' ? fullName : `${before}\n${fullName}`)
+  }
+  return 'saved'
+}
+
 /** The folder projects are cloned into, or null when the setting isn't a full path. */
 export function projectsFolder(
   setting: string,
