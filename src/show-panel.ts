@@ -1,4 +1,4 @@
-// The Cmd+K command. Plugins have no API to show their own panel, so this asks Orca's command.
+// The Cmd+K commands. Plugins have no API to show their own panel, so this asks Orca's command.
 import { at, parseJson, textAt } from './json'
 import { type Machine, type Output, run } from './machine'
 import { errorOf } from './orca-cli'

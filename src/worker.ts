@@ -103,7 +103,10 @@ export function start(orca: OrcaWorkerApi, thisMachine: Machine): () => Promise<
     return answer
   }
 
-  orca.commands.register('open', () => showPanel(machine))
+  // Two names for one command, so that Cmd+K puts it first for either search.
+  for (const id of ['open', 'create-project']) {
+    orca.commands.register(id, () => showPanel(machine))
+  }
   orca.panels.handle('setup.load', async () => loadSetup(machine, await readSettings(orca)))
   orca.panels.handle('template.add', (input) =>
     addTemplate(machine, textAt(input, 'name').trim(), (fullName) =>

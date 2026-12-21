@@ -16,12 +16,16 @@ const workspace = (worktreeId: string, lastActivityAt: number, more = {}) => ({
   ...more
 })
 
-/** Runs the command and gives what it asked of Orca, after the list of plugins. */
-async function command(scenario: Partial<Scenario>, pluginFolder?: string): Promise<string[]> {
+/** Runs a command and gives what it asked of Orca, after the list of plugins. */
+async function command(
+  scenario: Partial<Scenario>,
+  pluginFolder?: string,
+  id = 'open'
+): Promise<string[]> {
   const world = makeWorld(scenario, { pluginFolder })
   const worker = await world.mount()
   try {
-    await worker.command('open')
+    await worker.command(id)
     assert.deepEqual(worker.refusals, [])
   } finally {
     await worker.deactivate()
@@ -71,6 +75,11 @@ describe('from a full page such as Tasks, it goes to a workspace on this compute
       ])
     })
   }
+})
+
+test('"Create Project" opens the panel like "New Project"', async () => {
+  const opened = await command({ plugins: listed(LOCAL) }, undefined, 'create-project')
+  assert.deepEqual(opened, [`plugin open ${LOCAL}`])
 })
 
 test('without any workspace, the command fails', async () => {

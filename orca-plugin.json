@@ -41,7 +41,11 @@
     "commands": [
       {
         "id": "open",
-        "title": "Create New Project"
+        "title": "New Project"
+      },
+      {
+        "id": "create-project",
+        "title": "Create Project"
       }
     ],
     "panels": [
