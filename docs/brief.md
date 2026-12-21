@@ -4,11 +4,11 @@ What the owner has agreed to. Anything a user would notice that isn't here is th
 
 ## Name
 
-The plugin is called **Project Launcher** in Orca (plugin id `project-launcher`), and its Cmd+K command **New Project**. Only the GitHub repo is `orca-project-launcher`.
+The plugin is called **Project Launcher** in Orca (plugin id `project-launcher`), and its Cmd+K command **Create New Project**, so that searching for "new project" or "create project" finds it. Only the GitHub repo is `orca-project-launcher`.
 
 ## What it does
 
-Cmd+K, "New Project", opens a panel in Orca's right sidebar. The person picks a template, names the project and optionally describes the idea. The plugin then:
+Cmd+K, "Create New Project", opens a panel in Orca's right sidebar. The person picks a template, names the project and optionally describes the idea. The plugin then:
 
 1. creates a GitHub repo from the template,
 2. clones it,
