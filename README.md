@@ -10,7 +10,7 @@ A plugin for [Orca](https://orca.dev) that starts a project from a GitHub templa
 - [GitHub's command-line tool](https://cli.github.com), `gh`, signed in with `gh auth login`
 - [Git](https://git-scm.com)
 
-So far it has only been used for real on macOS. It is written for Windows and Linux too, but hasn't been tested there yet.
+So far it has only been used for real on macOS. On Windows and Linux, every change is tested on GitHub's machines with the real Git and with stand-ins for `gh` and Orca, down to pasting the commands that finish a job into PowerShell and Bash. On Linux it has also created a project once in Orca itself, with stand-ins for `gh` and the agent. In Orca on Windows it hasn't been tried yet.
 
 ## Install
 

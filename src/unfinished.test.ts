@@ -8,7 +8,8 @@ import {
   IDEA,
   makeWorld,
   promptOf,
-  request
+  request,
+  SHELLS
 } from './testing/world'
 
 describe('a later failure says what exists, and its commands finish the job', () => {
@@ -67,54 +68,56 @@ describe('a later failure says what exists, and its commands finish the job', ()
     }
   }
   for (const [fail, { step, message, exists, finishing, rename }] of Object.entries(cases)) {
-    test(fail, async () => {
-      const world = makeWorld({ fail })
-      const run = await world.create(request({ idea: IDEA }))
-      assert.ok(run.status === 'unfinished', JSON.stringify(run))
-      assert.equal(run.step, step)
-      assert.match(run.exists, /^https:\/\/github\.com\/octocat\/wine-log/)
-      assert.match(run.exists, exists)
-      assert.match(run.message, message ?? /./)
-      const launches = world.callsTo('orca', 'agent', 'launch').length
-      assert.equal(launches, step === 'open-agent' ? 1 : 0)
+    for (const shell of SHELLS) {
+      test(`${fail}, in ${shell}`, async () => {
+        const world = makeWorld({ fail })
+        const run = await world.create(request({ idea: IDEA }))
+        assert.ok(run.status === 'unfinished', JSON.stringify(run))
+        assert.equal(run.step, step)
+        assert.match(run.exists, /^https:\/\/github\.com\/octocat\/wine-log/)
+        assert.match(run.exists, exists)
+        assert.match(run.message, message ?? /./)
+        const launches = world.callsTo('orca', 'agent', 'launch').length
+        assert.equal(launches, step === 'open-agent' ? 1 : 0)
 
-      const readme = join(world.folder, 'README.md')
-      if (rename) {
-        assert.throws(() => world.paste(run.commands))
-        assert.equal(readFileSync(readme, 'utf8'), 'Sta')
-        renameSync(world.folder, `${world.folder}-old`)
-      }
-      const pasted = world.paste(run.commands)
-      assert.deepEqual(
-        pasted.map((call) => call.slice(0, 2).join(' ')),
-        finishing
-      )
-      assert.equal(readFileSync(readme, 'utf8').trim(), 'Start here')
-      assert.equal(
-        promptOf(pasted.at(-1)),
-        `${FIRST_MESSAGE} The idea, in my words: ${IDEA}`
-      )
-      assert.equal(pasted.at(-1)?.includes('--retry-launch'), fail === 'launch-lost')
+        const readme = join(world.folder, 'README.md')
+        if (rename) {
+          assert.throws(() => world.paste(run.commands, { shell }))
+          assert.equal(readFileSync(readme, 'utf8'), 'Sta')
+          renameSync(world.folder, `${world.folder}-old`)
+        }
+        const pasted = world.paste(run.commands, { shell })
+        assert.deepEqual(
+          pasted.map((call) => call.slice(0, 2).join(' ')),
+          finishing
+        )
+        assert.equal(readFileSync(readme, 'utf8').trim(), 'Start here')
+        assert.equal(
+          promptOf(pasted.at(-1)),
+          `${FIRST_MESSAGE} The idea, in my words: ${IDEA}`
+        )
+        assert.equal(pasted.at(-1)?.includes('--retry-launch'), fail === 'launch-lost')
 
-      // Pasting them again must not touch what the person has done since.
-      writeFileSync(readme, 'committed')
-      world.git('commit', '-am', 'My work')
-      writeFileSync(readme, 'edited')
-      try {
-        world.paste(run.commands)
-      } catch {
-        // Stopping is fine.
-      }
-      assert.equal(world.git('log', '-1', '--format=%s'), 'My work')
-      assert.equal(readFileSync(readme, 'utf8'), 'edited')
-    })
+        // Pasting them again must not touch what the person has done since.
+        writeFileSync(readme, 'committed')
+        world.git('commit', '-am', 'My work')
+        writeFileSync(readme, 'edited')
+        try {
+          world.paste(run.commands, { shell })
+        } catch {
+          // Stopping is fine.
+        }
+        assert.equal(world.git('log', '-1', '--format=%s'), 'My work')
+        assert.equal(readFileSync(readme, 'utf8'), 'edited')
+      })
+    }
   }
   test('with an agent that has no chat', async () => {
     const world = makeWorld({ fail: 'clone' })
     const run = await world.create()
     assert.ok(run.status === 'unfinished')
     // Fails if a command does, as an explicit chat would here.
-    assert.equal(world.paste(run.commands, 'no-chat').length, 3)
+    assert.equal(world.paste(run.commands, { fail: 'no-chat' }).length, 3)
   })
   if (canLockFolders) {
     test('when the folder can no longer be read', async () => {

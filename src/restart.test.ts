@@ -1,5 +1,5 @@
 // A worker that Orca stopped or lost, and the next one, which finds what it saved.
-import { existsSync, renameSync, rmSync } from 'node:fs'
+import { renameSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { assert, describe, test } from 'orca/testing'
 import type { JsonValue } from 'orca/worker'
@@ -13,9 +13,7 @@ async function interrupt(stop: string, more: Partial<Scenario> = {}) {
   const world = makeWorld({ fail: stop, ...more })
   const first = await world.mount()
   const started = await first.request('run.start', request({ idea: 'a wine log' }))
-  while (!existsSync(join(world.home, 'hanging'))) {
-    await new Promise((resolve) => setTimeout(resolve, 20))
-  }
+  await world.hanging(first)
   const storage = structuredClone(first.host.data().storage) as Record<string, JsonValue>
   return { world, first, storage, started }
 }
@@ -155,9 +153,7 @@ test('a worker that was replaced does not touch what its successor saved', async
   const world = makeWorld({ fail: 'stop:cloned' }, { createLimit: 3000 })
   const old = await world.mount()
   await old.request('run.start', request())
-  while (!existsSync(join(world.home, 'hanging'))) {
-    await new Promise((resolve) => setTimeout(resolve, 20))
-  }
+  await world.hanging(old)
   const next = await world.mountOn(old.host)
   await world.finished(next)
   await next.request('run.clear')

@@ -1,0 +1,70 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The oldest Orca the plugin supports; `engines.orca` in orca-plugin.json says the same.
+  ORCA_VERSION: 1.4.316
+
+jobs:
+  check:
+    name: ${{ matrix.system }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # `sha256` is the digest GitHub shows for the file on Orca's release page.
+        include:
+          - system: Linux
+            runner: ubuntu-latest
+            file: orca-ide_1.4.316_amd64.deb
+            sha256: b3310faab4575b7ac614e988975d6dd43f7a8d10a6ddec97e79df89ec73576f4
+            install: sudo apt-get install --yes --no-install-recommends "$FILE"
+            orca: /opt/Orca/resources/bin/orca-ide
+          - system: Windows
+            runner: windows-latest
+            file: orca-windows-setup.exe
+            sha256: 93ff2ca0dd1092773e8f25994b2075ab2f2c3b6ab2d947457d362f1844c7231a
+            install: powershell -Command 'Start-Process -Wait -FilePath $env:FILE -ArgumentList /S'
+            orca: $LOCALAPPDATA/Programs/Orca/resources/bin/orca.exe
+          - system: macOS
+            runner: macos-latest
+            file: Orca-1.4.316-arm64-mac.zip
+            sha256: ebf40594ca4a3809dea241ae7a4a3284331738e6f38e70e7e80de9347d9c572d
+            install: ditto -xk "$FILE" "$RUNNER_TEMP"
+            orca: $RUNNER_TEMP/Orca.app/Contents/Resources/bin/orca
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Install Orca
+        env:
+          FILE: ${{ runner.temp }}/${{ matrix.file }}
+        run: |
+          curl -fsSL --retry 3 -o "$FILE" "https://github.com/stablyai/orca/releases/download/v$ORCA_VERSION/${{ matrix.file }}"
+          node -e 'const { createHash } = require("node:crypto"); const { readFileSync } = require("node:fs"); if (createHash("sha256").update(readFileSync(process.env.FILE)).digest("hex") !== "${{ matrix.sha256 }}") throw new Error("Not the file Orca released")'
+          ${{ matrix.install }}
+          echo "ORCA=${{ matrix.orca }}" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: '"$ORCA" plugin types .'
+      - run: npx tsc -p .
+      - run: '"$ORCA" plugin test .'
+      - run: '"$ORCA" plugin check .'
+      - run: '"$ORCA" plugin validate .'

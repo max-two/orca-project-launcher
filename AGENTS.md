@@ -49,6 +49,9 @@ This repo is written to be public, and so is its whole history.
 | `npx tsc -p .` | Type check |
 | `orca plugin test . --json` | The tests |
 | `orca plugin check . --json` | Validates the plugin and draws every panel state |
+| `orca plugin validate . --json` | Validates the plugin the way Orca will load it |
+
+GitHub runs these on Linux, Windows and macOS for every pull request and on `main`: [check.yml](.github/workflows/check.yml). It names the Orca it downloads, with a checksum for each system. When `engines.orca` changes, change those too.
 
 ## Git and pull requests
 

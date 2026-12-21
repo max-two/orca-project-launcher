@@ -73,4 +73,4 @@ Orca's directory lists a public GitHub repo that has the `orca-plugin` topic, a 
 
 The repo stays private until the owner has seen screenshots and said yes to publishing.
 
-Windows and Linux are tested on GitHub's machines once the repo is public and before the plugin is listed.
+Every change is tested on GitHub's Linux, Windows and macOS machines, with stand-ins for `gh` and Orca.

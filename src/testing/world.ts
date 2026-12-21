@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
   existsSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -84,7 +85,7 @@ export const request = (more: Partial<RunRequest> = {}): RunRequest => ({
 })
 
 /** Every character that a shell might read as something else. */
-export const IDEA = `--a "wine" log & it's mine: $HOME %PATH% \`id\` \\n café\nsecond line`
+export const IDEA = `--a "wine" log & it's mine: $HOME %PATH% \`id\` \\n café 🍷 ^|<>\n!second line`
 
 export const FIRST_MESSAGE =
   'This is a new project, just created from the template octocat/starter-template. Read the ' +
@@ -95,6 +96,12 @@ export const FIRST_MESSAGE =
 export const promptOf = (call: string[] | undefined) =>
   call?.find((word) => word.startsWith('--prompt='))?.replace('--prompt=', '')
 
+/** The shells a person may paste into. `powershell` is 5.1, which every Windows has. */
+export const SHELLS: readonly [string, ...string[]] =
+  process.platform === 'win32'
+    ? ['powershell.exe', 'pwsh.exe']
+    : [process.platform === 'linux' ? '/bin/bash' : '/bin/sh']
+
 // Windows folders have no such mode, and root may go anywhere.
 export const canLockFolders = process.platform !== 'win32' && process.getuid?.() !== 0
 
@@ -103,8 +110,21 @@ const defaultSettings = Object.fromEntries(
   manifest.contributes.settings.map((setting) => [setting.key, setting.default])
 )
 
-const realGit = (await findProgram(thisMachine(), 'git')) ?? 'git'
-const source = join(mkdtempSync(join(tmpdir(), 'project-launcher-')), 'template')
+const foundGit = (await findProgram(thisMachine(), 'git')) ?? 'git'
+/** On Windows always the one in Git's `cmd` folder, which a person's PATH has. Git Bash has another
+ *  one first, which needs the rest of Git Bash's PATH. */
+const realGit =
+  process.platform === 'win32'
+    ? join(execFileSync(foundGit, ['--exec-path'], { encoding: 'utf8' }).trim(), '../../../cmd/git.exe')
+    : foundGit
+const shared = realpathSync.native(mkdtempSync(join(tmpdir(), 'project-launcher-')))
+// Windows lets only administrators make symbolic links, so there the stand-ins are hard links to
+// a copy of Node, which has to be on the same drive.
+const node = process.platform === 'win32' ? join(shared, 'node.exe') : process.execPath
+if (process.platform === 'win32') {
+  copyFileSync(process.execPath, node)
+}
+const source = join(shared, 'template')
 mkdirSync(source)
 writeFileSync(join(source, 'README.md'), 'Start here\n')
 const identity = ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false']
@@ -125,18 +145,19 @@ export function makeWorld(
     pluginFolder?: string
   } = {}
 ) {
-  // The space and the quote check that every path is passed and printed whole.
+  // The folder's odd name checks that every path is passed and printed whole.
   const settings = { ...defaultSettings, ...options.settings }
-  const home = realpathSync(mkdtempSync(join(tmpdir(), "project launcher's ")))
+  const home = realpathSync.native(
+    mkdtempSync(join(tmpdir(), "project launcher's [café] 🍷 & $HOME %PATH% "))
+  )
   const bin = join(home, 'bin')
   mkdirSync(bin)
   const programs = options.programs ?? ['gh', 'git', 'orca']
   for (const program of ['gh', 'orca'] as const) {
     if (programs.includes(program)) {
       const file = join(bin, programFile(process.platform, program))
-      // Windows lets only administrators make links.
-      const place = process.platform === 'win32' ? copyFileSync : symlinkSync
-      place(process.execPath, file)
+      const place = process.platform === 'win32' ? linkSync : symlinkSync
+      place(node, file)
     }
   }
   const git = join(bin, programFile(process.platform, 'git'))
@@ -216,6 +237,15 @@ export function makeWorld(
     return run.status === 'idle' ? assert.fail() : run
   }
 
+  /** Waits until a stand-in hangs. A run that ends before that fails the test. */
+  const hanging = async (worker: TestWorker): Promise<void> => {
+    while (!existsSync(join(home, 'hanging'))) {
+      const run = await worker.request('run.get')
+      assert.equal(run.status, 'running', JSON.stringify(run))
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    }
+  }
+
   const calls = (): string[][] => {
     const file = join(home, 'calls')
     return existsSync(file)
@@ -247,6 +277,7 @@ export function makeWorld(
     /** Starts another worker on the same Orca. */
     mountOn,
     finished,
+    hanging,
     async load(): Promise<Setup> {
       const worker = await this.mount()
       const setup = await worker.request('setup.load')
@@ -261,13 +292,12 @@ export function makeWorld(
       await worker.deactivate()
       return run
     },
-    /** Pastes `commands` into this system's shell, once what went wrong is over. */
-    paste(commands: string, fail = ''): string[][] {
+    /** Pastes `commands` into a shell of this system, once what went wrong is over. */
+    paste(commands: string, { fail = '', shell = SHELLS[0] } = {}): string[][] {
       setScenario({ ...all, fail })
       const before = calls().length
-      const [shell, flag] =
-        process.platform === 'win32' ? ['powershell.exe', '-Command'] : ['/bin/sh', '-c']
-      execFileSync(shell, [flag, commands], { env, cwd: home, stdio: 'ignore' })
+      const words = process.platform === 'win32' ? ['-NoProfile', '-Command'] : ['-c']
+      execFileSync(shell, [...words, commands], { env, cwd: home, stdio: 'ignore' })
       return calls().slice(before)
     }
   }
