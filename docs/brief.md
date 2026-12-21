@@ -55,6 +55,7 @@ The idea is added at the end. Without one, the message tells the agent to start 
 - Works on macOS, Windows and Linux: no bash script.
 - Uses the person's own `gh` sign-in. It never asks for, stores or prints a token.
 - Every check runs before anything is created. Nothing is ever deleted. If a step fails, the panel says what exists and how to finish.
+- A run interrupted by Orca quitting is reported when the panel opens again, with what exists and how to finish. The plugin stores this only on the person's computer, and only until the run is cleared.
 - Values the person types are passed as arguments, never through a shell.
 - Clear messages when `gh` is missing or signed out, when there are no templates, and when the name is taken.
 - Asks Orca for the least access that does the job, and collects no data.

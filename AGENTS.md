@@ -44,6 +44,7 @@ This repo is written to be public, and so is its whole history.
 
 | Command | What it does |
 |---|---|
+| `npm install` | Installs the type checker, once per clone |
 | `orca plugin types .` | Writes Orca's types to `.orca/` (not committed) |
 | `npx tsc -p .` | Type check |
 | `orca plugin test . --json` | The tests |

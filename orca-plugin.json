@@ -1,0 +1,184 @@
+{
+  "manifestVersion": 2,
+  "id": "project-launcher",
+  "name": "Project Launcher",
+  "version": "0.1.0",
+  "description": "Starts a project from a GitHub template: creates the repo, clones it, adds it to Orca and opens an agent in it.",
+  "engines": {
+    "orca": ">=1.4.316"
+  },
+  "execution": "trusted-worker",
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ],
+  "contributes": {
+    "settings": [
+      {
+        "key": "owner",
+        "title": "Default owner",
+        "type": "string",
+        "default": "",
+        "placeholder": "Your account"
+      },
+      {
+        "key": "visibility",
+        "title": "Default visibility",
+        "type": "string",
+        "default": "private",
+        "enum": [
+          "private",
+          "public"
+        ],
+        "enumLabels": [
+          "Private",
+          "Public"
+        ]
+      },
+      {
+        "key": "folder",
+        "title": "Folder for new projects",
+        "type": "string",
+        "default": "",
+        "placeholder": "~/orca/projects"
+      },
+      {
+        "key": "agent",
+        "title": "Agent",
+        "type": "string",
+        "default": "default",
+        "enum": [
+          "default",
+          "claude",
+          "claude-agent-teams",
+          "openclaude",
+          "codex",
+          "antigravity",
+          "grok",
+          "copilot",
+          "opencode2",
+          "opencode",
+          "mimo-code",
+          "minimax-code",
+          "ante",
+          "trae",
+          "muse",
+          "dsh",
+          "reasonix",
+          "qoder",
+          "qoder-cn",
+          "zcode",
+          "pi",
+          "omp",
+          "prime-agent",
+          "gemini",
+          "aider",
+          "goose",
+          "amp",
+          "kilo",
+          "kiro",
+          "crush",
+          "aug",
+          "autohand",
+          "cline",
+          "codebuff",
+          "freebuff",
+          "command-code",
+          "continue",
+          "cursor",
+          "droid",
+          "kimi",
+          "mistral-vibe",
+          "qwen-code",
+          "rovo",
+          "hermes",
+          "devin",
+          "openclaw",
+          "codebuddy",
+          "jcode"
+        ],
+        "enumLabels": [
+          "Default agent in Orca",
+          "Claude",
+          "Claude Agent Teams",
+          "OpenClaude",
+          "Codex",
+          "Antigravity",
+          "Grok",
+          "GitHub Copilot",
+          "OpenCode 2",
+          "OpenCode",
+          "MiMo Code",
+          "MiniMax Code",
+          "Ante",
+          "Trae",
+          "Muse",
+          "DeepSeek Harness",
+          "Reasonix",
+          "Qoder CLI",
+          "Qoder CLI China",
+          "ZCode",
+          "Pi",
+          "OMP",
+          "Prime Agent",
+          "Gemini",
+          "Aider",
+          "Goose",
+          "Amp",
+          "Kilocode",
+          "Kiro",
+          "Charm",
+          "Auggie",
+          "Autohand Code",
+          "Cline",
+          "Codebuff",
+          "Freebuff",
+          "Command Code",
+          "Continue",
+          "Cursor",
+          "Droid",
+          "Kimi",
+          "Mistral Vibe",
+          "Qwen Code",
+          "Rovo Dev",
+          "Hermes",
+          "Devin",
+          "OpenClaw",
+          "CodeBuddy",
+          "Jcode"
+        ]
+      },
+      {
+        "key": "firstMessage",
+        "title": "First message to the agent",
+        "description": "{template} becomes the template's full name.",
+        "type": "string",
+        "multiline": true,
+        "default": "This is a new project, just created from the template {template}. Read the repo's docs and follow their setup steps; the GitHub repo already exists. Plan it with me before you build anything."
+      },
+      {
+        "key": "addTemplates",
+        "title": "Templates to add",
+        "description": "One repo per line, as owner/name.",
+        "type": "string",
+        "multiline": true,
+        "default": "",
+        "placeholder": "octocat/starter-template"
+      },
+      {
+        "key": "hideTemplates",
+        "title": "Templates to hide",
+        "description": "One repo per line, as owner/name.",
+        "type": "string",
+        "multiline": true,
+        "default": "",
+        "placeholder": "octocat/starter-template"
+      }
+    ]
+  }
+}
