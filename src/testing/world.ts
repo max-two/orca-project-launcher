@@ -53,8 +53,15 @@ export type Scenario = {
   git: string
   /** What `orca plugin list` shows. */
   plugins: { pluginKey: string; status: string; panels: { id: string }[] }[]
-  /** What `orca worktree list` shows. */
-  worktrees: { id: string; hostId: string; isArchived: boolean; lastActivityAt: number }[]
+  /** What `orca worktree ps` shows. */
+  worktrees: {
+    worktreeId: string
+    workspaceKind: string
+    hostId: string
+    isArchived: boolean
+    isActive: boolean
+    lastActivityAt: number
+  }[]
 }
 
 export const repo = (full_name: string, more: Partial<StandInRepo> = {}): StandInRepo => ({

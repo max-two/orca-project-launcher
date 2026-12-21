@@ -21,7 +21,7 @@
     "commands": [
       {
         "id": "open",
-        "title": "Project Launcher"
+        "title": "New Project"
       }
     ],
     "panels": [

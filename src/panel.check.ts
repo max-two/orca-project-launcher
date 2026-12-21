@@ -87,9 +87,7 @@ export default defineCheck({
   'created-terminal': showing(
     created({
       opened: 'terminal',
-      notes: [
-        "The agent opened in a terminal, not as a chat. Aider can't open as a chat here because this agent has no structured session. Start it in a terminal instead."
-      ]
+      notes: ['The agent opened in a terminal, not as a chat.']
     })
   ),
   failed: { ...showing(failed()), ...filled },

@@ -103,13 +103,12 @@ export async function openAgent(
   target: Target
 ): Promise<Launch> {
   const chat = await launch(cli, target, 'chat')
-  if (chat.status !== 'refused' || chat.code !== 'agent_launch_surface_unavailable') {
-    return chat
-  }
-  const terminal = await launch(cli, target, 'terminal')
-  return terminal.status === 'opened'
-    ? { ...terminal, notes: [terminalNote(chat.message), ...terminal.notes] }
-    : terminal
+  const noChat = chat.status === 'refused' && chat.code === 'agent_launch_surface_unavailable'
+  const launched = noChat ? await launch(cli, target, 'terminal') : chat
+  // Orca gives the reason for a refused chat only as text to read, which also says what to do next.
+  return launched.status === 'opened' && launched.surface === 'terminal'
+    ? { ...launched, notes: ['The agent opened in a terminal, not as a chat.', ...launched.notes] }
+    : launched
 }
 
 async function launch(
@@ -123,15 +122,11 @@ async function launch(
   const answer = parseJson(output.stdout)
   const kind = textAt(answer, 'result', 'outcome', 'kind')
   if (output.ok && kind !== '') {
-    const opened = kind === 'terminal' ? 'terminal' : 'chat'
     const notes: string[] = []
-    if (opened === 'terminal' && surface === 'chat') {
-      notes.push(terminalNote(textAt(answer, 'result', 'receipt', 'detail')))
-    }
     if (textAt(answer, 'result', 'prompt', 'outcome') === 'not-delivered') {
       notes.push(`The agent didn't get its first message. Send it yourself: ${target.prompt}`)
     }
-    return { status: 'opened', surface: opened, notes }
+    return { status: 'opened', surface: kind === 'terminal' ? 'terminal' : 'chat', notes }
   }
   const { code, message } = errorOf(output)
   // Orca gives this code whenever an agent may have started, and any other only when none is
@@ -141,10 +136,6 @@ async function launch(
     return { status: 'unknown', message, command, operationId }
   }
   return { status: 'refused', message, command, code }
-}
-
-function terminalNote(reason: string): string {
-  return `The agent opened in a terminal, not as a chat. ${excerpt(reason)}`.trim()
 }
 
 export function errorOf(output: Output): { code: string; message: string } {

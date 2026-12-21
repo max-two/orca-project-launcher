@@ -100,7 +100,7 @@ export type FinishedRun = Started &
         url: string
         folder: string
         opened: 'chat' | 'terminal'
-        /** What the person should know, such as why it opened in a terminal. Usually empty. */
+        /** What the person should know, such as that it opened in a terminal. Usually empty. */
         notes: string[]
       }
     | { status: 'failed'; problem: RunProblem }

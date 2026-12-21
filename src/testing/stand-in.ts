@@ -177,7 +177,7 @@ function orca(): never {
     }
     return answer({ pluginKey, kind: 'panel', panelId: panel.id, title: 'Project Launcher' })
   }
-  if (args[0] === 'worktree' && args[1] === 'list') {
+  if (args[0] === 'worktree' && args[1] === 'ps') {
     return answer({ worktrees: scenario.worktrees })
   }
   if (args[0] === 'worktree') {

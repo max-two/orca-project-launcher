@@ -6,10 +6,12 @@ const LOCAL = `local.${manifest.id}`
 const FROM_GITHUB = `octocat.${manifest.id}`
 const listed = (...keys: string[]) =>
   keys.map((pluginKey) => ({ pluginKey, status: 'idle', panels: [{ id: manifest.id }] }))
-const workspace = (id: string, lastActivityAt: number, more = {}) => ({
-  id,
+const workspace = (worktreeId: string, lastActivityAt: number, more = {}) => ({
+  worktreeId,
+  workspaceKind: 'git',
   hostId: 'local',
   isArchived: false,
+  isActive: false,
   lastActivityAt,
   ...more
 })
@@ -45,19 +47,30 @@ describe('the command opens the copy of the plugin that runs it', () => {
   }
 })
 
-test('from a full page such as Tasks, it goes to the latest workspace on this computer', async () => {
-  const worktrees = [
-    workspace('old', 1),
-    workspace('new', 2),
-    workspace('archived', 3, { isArchived: true }),
-    workspace('far', 4, { hostId: 'ssh:box' })
+describe('from a full page such as Tasks, it goes to a workspace on this computer', () => {
+  const open = { isActive: true }
+  const cases: [name: string, lastOpen: ReturnType<typeof workspace>, opened: string][] = [
+    ['the last open one, not the latest', workspace('open', 1, open), 'open'],
+    ['the latest when none is marked', workspace('old', 1), 'new'],
+    ['the latest when it is archived', workspace('gone', 9, { ...open, isArchived: true }), 'new'],
+    ['the latest when it is elsewhere', workspace('far', 9, { ...open, hostId: 'ssh:box' }), 'new'],
+    [
+      'the latest when it is a folder workspace',
+      workspace('folder:a', 9, { ...open, workspaceKind: 'folder-workspace' }),
+      'new'
+    ]
   ]
-  assert.deepEqual(await command({ fail: 'full-page', plugins: listed(LOCAL), worktrees }), [
-    `plugin open ${LOCAL}`,
-    'worktree list',
-    'worktree activate --worktree id:new',
-    `plugin open ${LOCAL}`
-  ])
+  for (const [name, lastOpen, opened] of cases) {
+    test(name, async () => {
+      const worktrees = [workspace('older', 2), workspace('new', 3), lastOpen]
+      assert.deepEqual(await command({ fail: 'full-page', plugins: listed(LOCAL), worktrees }), [
+        `plugin open ${LOCAL}`,
+        'worktree ps',
+        `worktree activate --worktree id:${opened}`,
+        `plugin open ${LOCAL}`
+      ])
+    })
+  }
 })
 
 test('without any workspace, the command fails', async () => {

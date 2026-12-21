@@ -9,7 +9,7 @@ const PLUGIN_ID = 'project-launcher'
 const WORKING = ['running', 'idle', 'restarting']
 
 /** Panels sit beside a workspace. Orca refuses to show one while a full-page view such as Tasks
- *  covers it, so open the most recent workspace on this computer and ask again.
+ *  covers it, so go back to the workspace the person last had open and ask again.
  *
  *  Orca's command doesn't give that reason as data. It answers `invalid_argument`, as it does for a
  *  plugin that isn't working or has no panel. The list of plugins rules those two out, so that they
@@ -22,9 +22,9 @@ export async function showPanel(machine: Machine): Promise<void> {
   const key = keyOf(plugin)
   let shown = await ask('plugin', 'open', key)
   if (!shown.ok && errorOf(shown).code === 'invalid_argument' && hasWorkingPanel(plugin)) {
-    const recent = mostRecentWorkspace(await ask('worktree', 'list'))
-    if (recent !== undefined) {
-      await ask('worktree', 'activate', '--worktree', `id:${recent}`)
+    const workspace = workspaceToOpen(await ask('worktree', 'ps'))
+    if (workspace !== undefined) {
+      await ask('worktree', 'activate', '--worktree', `id:${workspace}`)
       shown = await ask('plugin', 'open', key)
     }
   }
@@ -56,11 +56,19 @@ function hasWorkingPanel(plugin: unknown): boolean {
   return WORKING.includes(textAt(plugin, 'status')) && Array.isArray(panels) && panels.length > 0
 }
 
-function mostRecentWorkspace(output: Output): string | undefined {
-  const [recent] = listAt(output, 'worktrees')
-    .filter((each) => at(each, 'hostId') === 'local' && at(each, 'isArchived') !== true)
+/** The workspace the person last had open, or the one with the latest activity when Orca marks none
+ *  that can be used. Orca's command can't open a folder workspace. */
+function workspaceToOpen(output: Output): string | undefined {
+  const usable = listAt(output, 'worktrees')
+    .filter(
+      (each) =>
+        at(each, 'hostId') === 'local' &&
+        at(each, 'isArchived') !== true &&
+        at(each, 'workspaceKind') !== 'folder-workspace'
+    )
     .sort((a, b) => lastActivity(b) - lastActivity(a))
-  return textAt(recent, 'id') || undefined
+  const lastOpen = usable.find((each) => at(each, 'isActive') === true)
+  return textAt(lastOpen ?? usable[0], 'worktreeId') || undefined
 }
 
 const lastActivity = (workspace: unknown) => Number(at(workspace, 'lastActivityAt') ?? 0)

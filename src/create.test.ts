@@ -77,16 +77,16 @@ test('with no default marked, opens the agent Orca would pick', async () => {
 })
 
 describe('opens a terminal when Orca has no chat, and says so', () => {
-  const cases: [fail: string, reason: RegExp, launches: number][] = [
-    ['no-chat', /in a terminal, not as a chat.*Aider can't open as a chat here/, 2],
-    ['late-terminal', /in a terminal, not as a chat.*has not established structured session support/, 1]
+  const cases: [fail: string, launches: number][] = [
+    ['no-chat', 2],
+    ['late-terminal', 1]
   ]
-  for (const [fail, reason, launches] of cases) {
+  for (const [fail, launches] of cases) {
     test(fail, async () => {
       const world = makeWorld({ fail })
       const run = await world.create()
       assert.ok(run.status === 'created' && run.opened === 'terminal')
-      assert.match(run.notes.join(), reason)
+      assert.deepEqual(run.notes, ['The agent opened in a terminal, not as a chat.'])
       assert.equal(world.callsTo('orca', 'agent', 'launch').length, launches)
     })
   }
