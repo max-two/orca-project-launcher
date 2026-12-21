@@ -32,7 +32,7 @@ This stops and lists the access, with the command that approves it. Orca lists t
 
 ## Use
 
-1. Open Orca's command palette (Cmd+K on a Mac) and choose **New Project** or **Create Project** (they do the same), or press the rocket in the right sidebar.
+1. Open Orca's command palette (Cmd+K on a Mac) and choose **New Project** or **Create Project** (they do the same), press Cmd+Shift+P (Ctrl+Shift+P on Windows and Linux), or press the rocket in the right sidebar. You can change the shortcut in Orca's Settings, **Shortcuts**, under **Plugins**.
 2. Pick a template and type a name. If you like, describe your idea, and change the owner or the visibility.
 3. Press **Create**.
 

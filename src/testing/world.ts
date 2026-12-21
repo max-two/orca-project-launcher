@@ -88,7 +88,7 @@ export const request = (more: Partial<RunRequest> = {}): RunRequest => ({
 export const IDEA = `--a "wine" log & it's mine: $HOME %PATH% \`id\` \\n café 🍷 ^|<>\n!second line`
 
 export const FIRST_MESSAGE =
-  'This is a new project, just created from the template octocat/starter-template. Read the ' +
+  "You're starting from the template octocat/starter-template. Read the " +
   "repo's docs and follow their setup steps; the GitHub repo already exists. Plan it with me " +
   'before you build anything.'
 

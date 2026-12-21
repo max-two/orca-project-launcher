@@ -48,6 +48,12 @@
         "title": "Create Project"
       }
     ],
+    "keybindings": [
+      {
+        "command": "open",
+        "key": "Mod+Shift+P"
+      }
+    ],
     "panels": [
       {
         "id": "project-launcher",
@@ -198,7 +204,7 @@
         "description": "{template} becomes the template's full name.",
         "type": "string",
         "multiline": true,
-        "default": "This is a new project, just created from the template {template}. Read the repo's docs and follow their setup steps; the GitHub repo already exists. Plan it with me before you build anything."
+        "default": "You're starting from the template {template}. Read the repo's docs and follow their setup steps; the GitHub repo already exists. Plan it with me before you build anything."
       },
       {
         "key": "addTemplates",

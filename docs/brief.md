@@ -8,7 +8,7 @@ The plugin is called **Project Launcher** in Orca (plugin id `project-launcher`)
 
 ## What it does
 
-Cmd+K, "New Project" or "Create Project", opens a panel in Orca's right sidebar. The person picks a template, names the project and optionally describes the idea. The plugin then:
+Cmd+K, "New Project" or "Create Project", opens a panel in Orca's right sidebar. So does the shortcut Cmd+Shift+P (Ctrl+Shift+P on Windows and Linux), which people can change in Orca's Settings, Shortcuts, under Plugins. The person picks a template, names the project and optionally describes the idea. The plugin then:
 
 1. creates a GitHub repo from the template,
 2. clones it,
@@ -49,7 +49,9 @@ The agent opens as a chat. If Orca can't open it as one, it opens in a terminal 
 
 The first message, where `{template}` is the template's full name:
 
-> This is a new project, just created from the template {template}. Read the repo's docs and follow their setup steps; the GitHub repo already exists. Plan it with me before you build anything.
+> You're starting from the template {template}. Read the repo's docs and follow their setup steps; the GitHub repo already exists. Plan it with me before you build anything.
+
+It avoids the words "new project" and "create project": Orca titles the chat with this message and lists matching chats above commands in Cmd+K, so old chats would come up above our commands.
 
 The idea is added at the end. Without one, the message tells the agent to start by asking for it.
 
@@ -70,7 +72,5 @@ Orca's directory lists a public GitHub repo that has the `orca-plugin` topic, a 
 - How to add a plugin: https://www.onorca.dev/plugins/add
 - Listing policy: https://github.com/stablyai/orca/blob/main/docs/reference/plugin-listing-policy.md
 - Authoring guide: https://github.com/stablyai/orca/blob/main/docs/reference/plugin-authoring.md
-
-The repo stays private until the owner has seen screenshots and said yes to publishing.
 
 Every change is tested on GitHub's Linux, Windows and macOS machines, with stand-ins for `gh` and Orca.

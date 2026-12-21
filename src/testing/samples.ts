@@ -42,6 +42,6 @@ export const unfinished: Of<'unfinished'> = {
     "https://github.com/octocat/wine-log and /home/octocat/orca/projects/wine-log, with the template's files",
   commands: [
     'orca repo add --path /home/octocat/orca/projects/wine-log --json',
-    "orca agent launch --agent claude --worktree path:/home/octocat/orca/projects/wine-log --focus '--prompt=This is a new project, just created from the template octocat/starter-template.' --json"
+    "orca agent launch --agent claude --worktree path:/home/octocat/orca/projects/wine-log --focus '--prompt=You'\\''re starting from the template octocat/starter-template.' --json"
   ].join('\n')
 }
