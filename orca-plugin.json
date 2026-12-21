@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "project-launcher",
   "name": "Project Launcher",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Starts a project from a GitHub template: creates the repo, clones it, adds it to Orca and opens an agent in it.",
   "repository": "https://github.com/max-two/orca-project-launcher",
   "license": "MIT",

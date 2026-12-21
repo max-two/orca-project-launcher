@@ -67,7 +67,7 @@ The idea is added at the end. Without one, the message tells the agent to start 
 
 ## Publishing
 
-Orca's directory lists a public GitHub repo that has the `orca-plugin` topic, a detectable license and a `vX.Y.Z` tag, with `publisher` equal to the repo's owner. It needs a README for strangers, a cover image (16:10, at least 800x500) and screenshots (at least 1280x800).
+Orca's directory lists a public GitHub repo that has the `orca-plugin` topic, a detectable license and a `vX.Y.Z` tag. Orca takes the publisher from the repo's owner, so the manifest leaves it out. It needs a README for strangers, a cover image (16:10, at least 800x500) and screenshots (at least 1280x800).
 
 - How to add a plugin: https://www.onorca.dev/plugins/add
 - Listing policy: https://github.com/stablyai/orca/blob/main/docs/reference/plugin-listing-policy.md
