@@ -24,13 +24,31 @@ It is generic: nothing in it names a particular person, account or template.
 
 ## Choices the person makes
 
-| Choice | Default |
+In the panel: the template, the name, the idea (optional), and these two, which start at the person's own defaults.
+
+| Choice in the panel | Default |
 |---|---|
-| Owner of the new repo: their account or one of their organizations | Their account |
-| Private or public | Private |
-| Folder projects are cloned into | A setting |
-| Which agent opens | A setting |
-| The agent's first message | A general one, editable in settings |
+| Owner of the new repo: their account or one of their organizations | A setting; their account until they change it |
+| Private or public | A setting; private until they change it |
+
+In Orca's settings for the plugin:
+
+| Setting | Default |
+|---|---|
+| Default owner | Their account |
+| Default visibility | Private |
+| Folder projects are cloned into | `orca/projects` in the home folder, the same as Orca's own default. Orca doesn't share its own setting with plugins |
+| Which agent opens | The default agent in Orca |
+| The agent's first message | The one below |
+| Templates to add, templates to hide | None |
+
+The agent opens as a chat. If Orca can't open it as one, it opens in a terminal and the panel says so.
+
+The first message, where `{template}` is the template's full name:
+
+> This is a new project, just created from the template {template}. Read the repo's docs and follow their setup steps; the GitHub repo already exists. Plan it with me before you build anything.
+
+The idea is added at the end. Without one, the message tells the agent to start by asking for it.
 
 ## Must hold
 
@@ -50,3 +68,5 @@ Orca's directory lists a public GitHub repo that has the `orca-plugin` topic, a 
 - Authoring guide: https://github.com/stablyai/orca/blob/main/docs/reference/plugin-authoring.md
 
 The repo stays private until the owner has seen screenshots and said yes to publishing.
+
+Windows and Linux are tested on GitHub's machines once the repo is public and before the plugin is listed.

@@ -9,7 +9,7 @@ Instructions for every coding agent (and human) working in this repo. Read this 
 This repo is written to be public, and so is its whole history.
 
 - Never commit secrets, a person's name or email address, the names of private repos, or paths from someone's computer. That covers code, tests, docs, screenshots, commit messages and pull requests. Use made-up names such as `octocat` and `starter-template`.
-- Commit with the GitHub noreply address set in this repo's git config.
+- Commit with the GitHub username and noreply address set in this repo's git config. Don't override either.
 
 ## How agents work here
 
@@ -52,10 +52,10 @@ This repo is written to be public, and so is its whole history.
 ## Git and pull requests
 
 - One change, one branch, one pull request, ready for review.
-- **Push once.** Run every command above, see them pass, merge `main` in, then push and open the pull request. After that, one push per round of review. Don't re-run a failed check hoping it passes; find the cause.
+- **Push once.** Run every command above, see them pass, rebase onto `main` as one commit, then push and open the pull request. After that, one push per round of review. Don't re-run a failed check hoping it passes; find the cause.
 - The description says what changed, with evidence: commands and their results, and screenshots for UI. Something you couldn't check is reported as not done, with the reason.
 - **New features and visible design changes need the owner to see screenshots before merging.** Minor work merges on green checks.
-- Squash-merge with `--author-email` set to the noreply address, then check that the merge commit carries no personal email.
+- **Never merge with GitHub's button or `gh pr merge`:** GitHub writes the account's display name into the merge commit. A pull request is one commit on top of `main`. The orchestrator merges it with `git merge --ff-only <branch>` and pushes `main`; GitHub then marks it merged.
 - Keep the docs true: a change that alters what the brief says updates the brief in the same pull request.
 - Nothing may cost money without the owner's OK.
 - Commit messages and pull request descriptions end with the attribution lines the agent's session gives it.
