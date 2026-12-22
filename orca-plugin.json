@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "project-launcher",
   "name": "Project Launcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Starts a project from a GitHub template: creates the repo, clones it, adds it to Orca and opens an agent in it.",
   "repository": "https://github.com/max-two/orca-project-launcher",
   "license": "MIT",
@@ -11,6 +11,18 @@
     "alt": "Project Launcher: start a project in Orca from a GitHub template. Beside the name, the plugin's panel with a template, a name and an idea filled in."
   },
   "screenshots": [
+    {
+      "path": "media/form-light.webp",
+      "alt": "Orca with the hello-world project open and the form beside it, filled in: a template, the name recipe-box, an idea, the owner octocat and Private.",
+      "caption": "Pick a template, name it, describe the idea",
+      "theme": "light"
+    },
+    {
+      "path": "media/form-dark.webp",
+      "alt": "Orca with the hello-world project open and the form beside it, filled in: a template, the name recipe-box, an idea, the owner octocat and Private.",
+      "caption": "Pick a template, name it, describe the idea",
+      "theme": "dark"
+    },
     {
       "path": "media/created-light.webp",
       "alt": "Orca with the new project recipe-box open: an agent chat that starts with the first message and the idea, and the panel showing the new repo, folder and agent.",

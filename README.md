@@ -36,6 +36,11 @@ This stops and lists the access, with the command that approves it. Orca lists t
 2. Pick a template and type a name. If you like, describe your idea, and change the owner or the visibility.
 3. Press **Create**.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="media/form-dark.webp">
+  <img src="media/form-light.webp" alt="Orca with the hello-world project open and the form beside it, filled in: a template, the name recipe-box, an idea, the owner octocat and Private.">
+</picture>
+
 The agent opens as a chat, or in a terminal if Orca can't open it as one. Its first message tells it to read the repo's docs, follow their setup steps and plan with you before it builds anything. Your idea is added at the end.
 
 <picture>
