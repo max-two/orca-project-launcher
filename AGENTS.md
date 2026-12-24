@@ -13,10 +13,14 @@ This repo is written to be public, and so is its whole history.
 
 ## How agents work here
 
-- **The main chat is the orchestrator.** It talks with the owner, decides, writes briefs, reviews results and merges. It doesn't implement.
+- **The main chat is the orchestrator.** It talks with the owner, decides, writes briefs and merges. It doesn't implement.
 - **Implementation goes to Orca workers.** One worker = one worktree = one pull request, always started with `--worktree new-child`. Follow-up work on a pull request goes back to the worker that made it.
-- **Reading, research and reviews go to subagents** in the current workspace, which send back a summary. A small lookup is done inline.
-- **Every worker brief says:** subagents are allowed for reading and research; questions for the owner go to the orchestrator; done means the pull request is open and its checks are green, not merged; follow this file.
+- **Reading and research go to subagents** in the current workspace, which send back a summary. A small lookup is done inline.
+- **Every worker brief says:** subagents are allowed for reading and research; questions for the owner go to the orchestrator; the pull request description quotes the owner's request, which the brief gives word for word; done means the pull request is open, its checks are green and `review` is set on its latest commit, not merged; follow this file.
+- **Every pull request is reviewed, whatever its size.** The owner's review bot reviews each new pull request and each later commit: is it what the owner asked for, and does it have bugs? It posts its findings as a comment and sets the commit status `review` to `success` or `failure`.
+- **The worker waits for the checks and for `review`** before it reports done. The status doesn't exist until the review ends: `until gh api repos/max-two/orca-project-launcher/commits/<sha>/statuses --jq '.[] | select(.context=="review") | .state' | grep -q .; do sleep 60; done`.
+  - On `failure`, it reads the comment, fixes what it found in one more push and waits again. After a second failure it reports the findings instead of pushing again.
+  - If only the description is at fault, it edits the description and asks the orchestrator for a new review, without a push. The old status stays on the commit, so it waits for a newer one.
 - **Durable instructions live in this repo,** not in an agent's private memory.
 
 ## How to work
@@ -57,8 +61,9 @@ GitHub runs these on Linux, Windows and macOS for every pull request and on `mai
 
 - One change, one branch, one pull request, ready for review.
 - **Push once.** Run every command above, see them pass, rebase onto `main` as one commit, then push and open the pull request. After that, one push per round of review. Don't re-run a failed check hoping it passes; find the cause.
-- The description says what changed, with evidence: commands and their results, and screenshots for UI. Something you couldn't check is reported as not done, with the reason.
-- **New features and visible design changes need the owner to see screenshots before merging.** Minor work merges on green checks.
+- The description quotes the owner's request in the owner's own words, because the review bot sees only the pull request. It says what changed, with evidence: commands and their results, and screenshots for UI. Something you couldn't check is reported as not done, with the reason.
+- **New features and visible design changes need the owner to see screenshots before merging.** Minor work doesn't.
+- **Merge only when the checks are green and `review` is `success`,** however small the change.
 - **Never merge with GitHub's button or `gh pr merge`:** GitHub writes the account's display name into the merge commit. A pull request is one commit on top of `main`. The orchestrator merges it with `git merge --ff-only <branch>` and pushes `main`; GitHub then marks it merged.
 - Keep the docs true: a change that alters what the brief says updates the brief in the same pull request.
 - Nothing may cost money without the owner's OK.
